@@ -15,10 +15,10 @@
             android:padding="16dp">
 
             <ImageView
-                android:id="@+id/imgPace"
+                android:id="@+id/imgSteps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="@string/average_pace_label"
+                android:contentDescription="@string/steps_label"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:srcCompat="@drawable/ic_pace" />
@@ -29,9 +29,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:contentDescription="@string/elapsed_time_label"
-                app:layout_constraintEnd_toEndOf="@+id/imgPace"
-                app:layout_constraintStart_toStartOf="@+id/imgPace"
-                app:layout_constraintTop_toBottomOf="@+id/imgPace"
+                app:layout_constraintEnd_toEndOf="@+id/imgSteps"
+                app:layout_constraintStart_toStartOf="@+id/imgSteps"
+                app:layout_constraintTop_toBottomOf="@+id/imgSteps"
                 app:srcCompat="@drawable/ic_time" />
 
             <ImageView
@@ -53,19 +53,19 @@
                 android:fontFamily="sans-serif-smallcaps"
                 android:text="@string/elapsed_time_label"
                 app:layout_constraintBottom_toBottomOf="@+id/imgTime"
-                app:layout_constraintStart_toStartOf="@+id/txtPaceLabel"
+                app:layout_constraintStart_toStartOf="@+id/txtStepsLabel"
                 app:layout_constraintTop_toTopOf="@+id/imgTime" />
 
             <TextView
-                android:id="@+id/txtPaceLabel"
+                android:id="@+id/txtStepsLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:fontFamily="sans-serif-smallcaps"
-                android:text="@string/average_pace_label"
-                app:layout_constraintBottom_toBottomOf="@+id/imgPace"
-                app:layout_constraintStart_toEndOf="@+id/imgPace"
-                app:layout_constraintTop_toTopOf="@+id/imgPace" />
+                android:text="@string/steps_label"
+                app:layout_constraintBottom_toBottomOf="@+id/imgSteps"
+                app:layout_constraintStart_toEndOf="@+id/imgSteps"
+                app:layout_constraintTop_toTopOf="@+id/imgSteps" />
 
             <TextView
                 android:id="@+id/txtDistanceLabel"
@@ -78,17 +78,17 @@
                 app:layout_constraintTop_toTopOf="@+id/imgDistance" />
 
             <TextView
-                android:id="@+id/txtPace"
+                android:id="@+id/txtSteps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:fontFamily="monospace"
-                app:layout_constraintBottom_toBottomOf="@+id/txtPaceLabel"
+                app:layout_constraintBottom_toBottomOf="@+id/txtStepsLabel"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="1.0"
-                app:layout_constraintStart_toEndOf="@+id/txtPaceLabel"
-                app:layout_constraintTop_toTopOf="@+id/txtPaceLabel"
-                tools:text="3.4 m/s" />
+                app:layout_constraintStart_toEndOf="@+id/txtStepsLabel"
+                app:layout_constraintTop_toTopOf="@+id/txtStepsLabel"
+                tools:text="1,240" />
 
             <Chronometer
                 android:id="@+id/txtTime"
@@ -114,7 +114,7 @@
                 app:layout_constraintHorizontal_bias="1.0"
                 app:layout_constraintStart_toEndOf="@+id/txtDistanceLabel"
                 app:layout_constraintTop_toTopOf="@+id/txtDistanceLabel"
-                tools:text="12 km" />
+                tools:text="850 meters" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.fragment.app.FragmentContainerView

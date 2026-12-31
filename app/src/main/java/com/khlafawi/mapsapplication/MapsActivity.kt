@@ -1,7 +1,6 @@
 package com.khlafawi.mapsapplication
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.content.res.Resources
 import android.os.Bundle
@@ -30,7 +29,10 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var locationProvider: LocationProvider
     private lateinit var stepsCounter: StepsCounter
     private var isUserTracked = false
-    lateinit var mMap: GoogleMap
+    private lateinit var mMap: GoogleMap
+
+    // Reused for every update, so the user's own markers stay on the map
+    private var routeLine: Polyline? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,50 +51,46 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         setUpObservers()
     }
 
-    /**
-     * Manipulates the map once available.
-     * This callback is triggered when the map is ready to be used.
-     * This is where we can add markers or lines, add listeners or move the camera. In this case,
-     * we just add a marker near Sydney, Australia.
-     * If Google Play services is not installed on the device, the user will be prompted to install
-     * it inside the SupportMapFragment. This method will only be triggered once the user has
-     * installed Google Play services and returned to the app.
-     */
-    @SuppressLint("SetTextI18n")
+    override fun onDestroy() {
+        // Never leave the GPS or the step sensor running after the screen is gone
+        locationProvider.stopTracking()
+        stepsCounter.unloadStepCounter()
+        super.onDestroy()
+    }
+
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
 
-        // TODO: add a new marker to the map
-        addMarkerOnMap("Marker in Sydney", LatLng(-34.0, 151.0), moveCamera = true)
-
-        // TODO: add a new market when user long click on a location on the map
+        addMarkerOnMap(getString(R.string.sydney_marker), SYDNEY)
+        addGroundOverlay(R.drawable.android, SYDNEY)
         setMapLongClick()
-
-        // TODO: add a map overview
-        addOverView(R.drawable.android, LatLng(-34.0, 151.0))
-
-        // TODO: Change the map style
         setMapStyle()
-
-        // TODO: enable the user current location
         enableMyLocation()
 
-        // TODO: start tracking the user
         binding.btnStartStop.setOnClickListener {
-            if (!isUserTracked) {
-                binding.btnStartStop.text = "Stop"
-                isUserTracked = true
-                startTimer()
-                locationProvider.startUserTracking()
-                stepsCounter.setupStepsCounter()
-            } else {
-                binding.btnStartStop.text = "Start"
-                isUserTracked = false
-                stopTimer()
-                locationProvider.stopTracking()
-                stepsCounter.unloadStepCounter()
-            }
+            if (isUserTracked) stopTracking() else startTracking()
         }
+    }
+
+    private fun startTracking() {
+        if (!locationProvider.startTracking()) {
+            // No permission yet: ask for it, and let the user press start again
+            enableMyLocation()
+            return
+        }
+
+        isUserTracked = true
+        binding.btnStartStop.setText(R.string.stop_label)
+        startTimer()
+        stepsCounter.setupStepsCounter()
+    }
+
+    private fun stopTracking() {
+        isUserTracked = false
+        binding.btnStartStop.setText(R.string.start_label)
+        stopTimer()
+        locationProvider.stopTracking()
+        stepsCounter.unloadStepCounter()
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
@@ -121,7 +119,6 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         else -> super.onOptionsItemSelected(item)
     }
 
-    // TODO: change the map type from the menu
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         val inflater = menuInflater
         inflater.inflate(R.menu.map_options_menu, menu)
@@ -143,7 +140,11 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         }
 
         if (requestCode == REQUEST_ACTIVITY_RECOGNITION_PERMISSION) {
-            if (grantResults.isNotEmpty() && (grantResults[0] == PackageManager.PERMISSION_GRANTED)) {
+            val granted =
+                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+
+            // The user may have stopped tracking while the dialog was open
+            if (granted && isUserTracked) {
                 stepsCounter.setupStepsCounter()
             }
         }
@@ -210,50 +211,37 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         }
     }
 
-    private fun addOverView(drawableRes: Int, homeLatLng: LatLng) {
+    private fun addGroundOverlay(drawableRes: Int, latLng: LatLng) {
         val overlaySize = 100f
         val androidOverlay = GroundOverlayOptions()
             .image(BitmapDescriptorFactory.fromResource(drawableRes))
-            .position(homeLatLng, overlaySize)
+            .position(latLng, overlaySize)
 
         mMap.addGroundOverlay(androidOverlay)
     }
 
     private fun setUpObservers() {
-        locationProvider.liveLocations.observe(this) { locations ->
-            Log.e("locations", locations.toString())
-            drawRoute(locations)
-        }
+        locationProvider.liveRoute.observe(this) { points -> drawRoute(points) }
 
         locationProvider.liveLocation.observe(this) { currentLocation ->
-            Log.e("currentLocation", currentLocation.toString())
-            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, 14f))
+            mMap.animateCamera(CameraUpdateFactory.newLatLngZoom(currentLocation, TRACKING_ZOOM))
         }
 
         locationProvider.liveDistance.observe(this) { distance ->
-            Log.e("distance", distance.toString())
-
-            val formattedDistance = getString(R.string.distance_value, distance)
-            binding.txtDistance.text = formattedDistance
+            binding.txtDistance.text = getString(R.string.distance_value, distance)
         }
 
         stepsCounter.liveSteps.observe(this) { steps ->
-            Log.e("steps", steps.toString())
-
-            binding.txtPace.text = steps.toString()
+            binding.txtSteps.text = steps.toString()
         }
     }
 
-    private fun drawRoute(locations: List<LatLng>) {
-        val polylineOptions = PolylineOptions()
+    private fun drawRoute(points: List<LatLng>) {
+        val line = routeLine ?: mMap.addPolyline(
+            PolylineOptions().color(getColor(R.color.purple_500))
+        ).also { routeLine = it }
 
-        mMap.clear()
-
-        val points = polylineOptions.points
-        polylineOptions.color(getColor(R.color.purple_200))
-        points.addAll(locations)
-
-        mMap.addPolyline(polylineOptions)
+        line.points = points
     }
 
     private fun startTimer() {
@@ -276,13 +264,20 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         } else {
             ActivityCompat.requestPermissions(
                 this,
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+                // Android 12+ ignores a request for the precise location on its own
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
                 REQUEST_LOCATION_PERMISSION
             )
         }
     }
 
     companion object {
+        private val SYDNEY = LatLng(-34.0, 151.0)
+        private const val TRACKING_ZOOM = 16f
+
         const val REQUEST_LOCATION_PERMISSION = 1
         const val REQUEST_ACTIVITY_RECOGNITION_PERMISSION = 2
     }

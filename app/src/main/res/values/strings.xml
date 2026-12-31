@@ -1,12 +1,13 @@
 <resources>
-    <string name="app_name">MapsApplication</string>
-    <string name="title_activity_maps">MapsActivity</string>
+    <string name="app_name">Route Tracker</string>
+    <string name="title_activity_maps">Route Tracker</string>
     <string name="normal_map">Normal map</string>
     <string name="hybrid_map">Hybrid map</string>
     <string name="satellite_map">Satellite map</string>
-    <string name="terrain_map">terrain map</string>
+    <string name="terrain_map">Terrain map</string>
     <string name="dropped_pin">Dropped pin</string>
-    <string name="average_pace_label">Steps</string>
+    <string name="sydney_marker">Marker in Sydney</string>
+    <string name="steps_label">Steps</string>
     <string name="elapsed_time_label">Elapsed time</string>
     <string name="distance_label">Distance</string>
     <string name="start_label">Start</string>

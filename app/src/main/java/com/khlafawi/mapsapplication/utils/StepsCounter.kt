@@ -50,10 +50,14 @@ class StepsCounter(private val activity: AppCompatActivity) : SensorEventListene
     }
 
     private fun startCounting() {
+        // The sensor reports steps since the last reboot, so every route needs a new starting point
+        initialSteps = -1
+        liveSteps.value = 0
+
         if (stepCounterSensor != null) {
             sensorManager.registerListener(
                 this, stepCounterSensor,
-                SensorManager.SENSOR_DELAY_FASTEST
+                SensorManager.SENSOR_DELAY_UI
             )
         }
     }

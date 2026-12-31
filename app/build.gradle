@@ -36,6 +36,11 @@ android {
     }
 }
 
+secrets {
+    // Lets the project build without a key. The map stays blank until you add your own.
+    defaultPropertiesFileName 'local.defaults.properties'
+}
+
 dependencies {
 
     implementation 'androidx.core:core-ktx:1.7.0'
